@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quay Ngẫu Nhiên & Xếp Lịch Bóng Đá</title>
+    <link rel="stylesheet" href="Untitled-1.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚽ Bốc Thăm & Xếp Lịch Thi Đấu</h1>
+            <p>Hỗ trợ Tứ hùng (4 đội), 5 đội xoay điểm, từ 6 đội trở lên tự chia Bảng A / B</p>
+        </header>
+
+        <section class="panel input-panel">
+            <h2>1. Nhập danh sách đội bóng</h2>
+            <div class="add-row">
+                <input type="text" id="teamInput" placeholder="Nhập tên đội (vd: FC Bình Long)...">
+                <button id="addBtn" class="btn primary">+ Thêm đội</button>
+            </div>
+            
+            <details class="bulk-import">
+                <summary>Hoặc dán nhanh nhiều đội (mỗi đội 1 dòng)</summary>
+                <textarea id="bulkInput" rows="4" placeholder="FC Anh Minh&#10;FC Thanh Niên&#10;FC Sài Gòn&#10;FC Bình Phước"></textarea>
+                <button id="bulkAddBtn" class="btn secondary">Thêm tất cả</button>
+            </details>
+
+            <div class="team-stats">
+                <span>Số đội hiện tại: <strong id="teamCount">0</strong></span>
+                <button id="clearBtn" class="btn danger-outline">Xóa tất cả</button>
+            </div>
+
+            <ul id="teamList" class="team-list"></ul>
+
+            <div class="options-row">
+                <label for="modeSelect">Chế độ xếp bảng:</label>
+                <select id="modeSelect">
+                    <option value="auto">Tự động (4-5 đội: 1 bảng; ≥6 đội: chia Bảng A, B)</option>
+                    <option value="single">Gom chung 1 bảng (Đá vòng tròn tất cả)</option>
+                    <option value="two">Bắt buộc chia 2 bảng (A & B)</option>
+                    <option value="four">Chia 4 bảng (A, B, C, D)</option>
+                </select>
+            </div>
+
+            <button id="drawBtn" class="btn success large">🎲 QUAY NGẪU NHIÊN & XẾP LỊCH</button>
+        </section>
+
+        <section id="resultSection" class="panel result-panel hidden">
+            <div class="result-header">
+                <h2>2. Kết quả bốc thăm & Lịch thi đấu</h2>
+                <div class="actions">
+                    <button id="reDrawBtn" class="btn secondary">↻ Quay lại</button>
+                    <button id="exportCsvBtn" class="btn primary">⬇ Xuất CSV (Excel)</button>
+                    <button id="printBtn" class="btn outline">🖨 In lịch</button>
+                </div>
+            </div>
+            <p id="modeNote" class="mode-note"></p>
+            <div id="groupsContainer" class="groups-container"></div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
