@@ -18,6 +18,8 @@ const drawHistory = ref([])
 const activeHistoryId = ref(null)
 const ruleSet = ref('fifa') // 'fifa' | 'vietfootball'
 const allowPenalty = ref(true)
+const standingsSource = ref('draw') // 'draw' | 'manual'
+const manualGroups = ref([])
 
 const teamInputRef = ref(null)
 const resultSectionRef = ref(null)
@@ -43,6 +45,10 @@ function loadFromStorage() {
       if (parsed.activeHistoryId != null) activeHistoryId.value = parsed.activeHistoryId
       if (parsed.ruleSet === 'fifa' || parsed.ruleSet === 'vietfootball') ruleSet.value = parsed.ruleSet
       if (typeof parsed.allowPenalty === 'boolean') allowPenalty.value = parsed.allowPenalty
+      if (parsed.standingsSource === 'draw' || parsed.standingsSource === 'manual') {
+        standingsSource.value = parsed.standingsSource
+      }
+      if (Array.isArray(parsed.manualGroups)) manualGroups.value = parsed.manualGroups
     }
   } catch (e) {
     console.warn('Không thể đọc dữ liệu đã lưu:', e)
@@ -70,7 +76,9 @@ function saveCurrentState() {
         modeNote: modeNote.value,
         activeHistoryId: activeHistoryId.value,
         ruleSet: ruleSet.value,
-        allowPenalty: allowPenalty.value
+        allowPenalty: allowPenalty.value,
+        standingsSource: standingsSource.value,
+        manualGroups: manualGroups.value
       })
     )
   } catch (e) {
@@ -91,7 +99,7 @@ onMounted(() => {
 })
 
 watch(
-  [teams, mode, lastResultGroups, modeNote, activeHistoryId, ruleSet, allowPenalty],
+  [teams, mode, lastResultGroups, modeNote, activeHistoryId, ruleSet, allowPenalty, standingsSource, manualGroups],
   () => {
     saveCurrentState()
 
@@ -382,20 +390,28 @@ function printSchedule() {
 
 function resetAllScores() {
   if (!confirm('Bạn có chắc muốn xóa toàn bộ tỷ số, penalty và thẻ phạt đã nhập không?')) return
-  lastResultGroups.value.forEach((group) => {
-    group.schedule.forEach((roundObj) => {
-      roundObj.matches.forEach((m) => {
-        m.homeGoals = ''
-        m.awayGoals = ''
-        m.homePen = ''
-        m.awayPen = ''
-        m.homeYellow = ''
-        m.homeRed = ''
-        m.awayYellow = ''
-        m.awayRed = ''
+  const clearMatch = (m) => {
+    m.homeGoals = ''
+    m.awayGoals = ''
+    m.homePen = ''
+    m.awayPen = ''
+    m.homeYellow = ''
+    m.homeRed = ''
+    m.awayYellow = ''
+    m.awayRed = ''
+  }
+
+  if (standingsSource.value === 'manual') {
+    manualGroups.value.forEach((group) => {
+      group.matches.forEach(clearMatch)
+    })
+  } else {
+    lastResultGroups.value.forEach((group) => {
+      group.schedule.forEach((roundObj) => {
+        roundObj.matches.forEach(clearMatch)
       })
     })
-  })
+  }
 }
 </script>
 
@@ -595,6 +611,8 @@ function resetAllScores() {
     <StandingsTab
       v-else
       :groups="lastResultGroups"
+      v-model:manualGroups="manualGroups"
+      v-model:standingsSource="standingsSource"
       v-model:ruleSet="ruleSet"
       v-model:allowPenalty="allowPenalty"
       @go-to-draw="activeTab = 'draw'"
